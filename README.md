@@ -75,6 +75,75 @@ Either of these changes makes every `effect` peer in the closure resolve to
 So the bug requires both `autoInstallPeers: true` and an incompatible `effect`
 version in the same importer as the bundler.
 
+## Checking a lockfile for the poisoning
+
+The quickest signal is the set of `effect` versions referenced by the
+`@effect/cluster` snapshot keys. Broken installs mix v3 and v4; a correct
+install shows only `effect@3.21.4`:
+
+```bash
+grep -o "'@effect/cluster@0.59.0[^:]*" pnpm-lock.yaml | grep -o "effect@[0-9][^)]*" | sort | uniq -c
+```
+
+```text
+# broken (stock pnpm 11):
+  10 effect@3.21.4
+   4 effect@4.0.0-beta.93
+
+# fixed:
+  14 effect@3.21.4
+```
+
+`pnpm peers check` gives the human-readable version of the same signal
+(`unmet peer effect ^3.21.2: installed 4.0.0-beta.93` when broken, clean when
+fixed).
+
+## See it broken (stock pnpm 11)
+
+```bash
+npm install -g pnpm@11   # or: corepack use pnpm@11
+git clone https://github.com/spencerbeggs/pnpm-closure-minimal.git
+cd pnpm-closure-minimal
+rm -rf node_modules pnpm-lock.yaml
+pnpm install --lockfile-only --ignore-scripts
+pnpm peers check
+# → ✕ unmet peer effect: Installed: 4.0.0-beta.93, Wanted: ^3.21.2
+#   (@effect/cluster, @effect/platform-node, @effect/rpc, @effect/sql, @effect/workflow)
+```
+
+## See it fixed (fork branch)
+
+The fix lives on the [`bug/peer-closures`](https://github.com/spencerbeggs/pnpm/tree/bug/peer-closures)
+branch of [spencerbeggs/pnpm](https://github.com/spencerbeggs/pnpm) — it stops
+the peer providers that `autoInstallPeers` attaches to the root project from
+being peer-resolved a second time in the root context.
+
+Build the fork's CLI (needs Node ≥ 24 and a global pnpm 11, which also
+provides the `pn`/`pnx` aliases the build scripts use):
+
+```bash
+git clone --depth 1 --branch bug/peer-closures https://github.com/spencerbeggs/pnpm.git /tmp/pnpm-fork
+cd /tmp/pnpm-fork
+pnpm install
+pnpm run compile   # a few minutes; bundles the CLI to pnpm11/pnpm/dist/pnpm.mjs
+```
+
+Then rerun the reproduction with the freshly built pnpm:
+
+```bash
+cd path/to/pnpm-closure-minimal
+rm -rf node_modules pnpm-lock.yaml
+node /tmp/pnpm-fork/pnpm11/pnpm/dist/pnpm.mjs install --lockfile-only --ignore-scripts
+node /tmp/pnpm-fork/pnpm11/pnpm/dist/pnpm.mjs peers check
+# → No peer dependency issues found
+grep -o "'@effect/cluster@0.59.0[^:]*" pnpm-lock.yaml | grep -o "effect@[0-9][^)]*" | sort | uniq -c
+# →   14 effect@3.21.4
+```
+
+The fix holds across the whole isolation matrix: with or without `effect@4`
+in the importer, and with `autoInstallPeers` on or off, every `effect` peer
+in the bundler closure resolves to `3.21.4`.
+
 ## Environment
 
 Reproduces on pnpm 10.34.1 and 11.10.0, Node 26.4.0, macOS.
