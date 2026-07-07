@@ -1,0 +1,15 @@
+{
+	"name": "@repro/effect4",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"peerDependencies": {
+		"effect": "^4.0.0-beta.93"
+	},
+	"devDependencies": {
+		"@savvy-web/bundler": "^1.1.8",
+		"@types/node": "^26.1.0",
+		"effect": "^4.0.0-beta.93",
+		"typescript": "^6.0.3"
+	}
+}
