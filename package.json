@@ -3,6 +3,9 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
+	"devDependencies": {
+		"@savvy-web/bundler": "^1.1.10"
+	},
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",

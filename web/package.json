@@ -1,0 +1,9 @@
+{
+	"name": "@repro/web",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"devDependencies": {
+		"rspress-plugin-api-extractor": "^0.3.7"
+	}
+}
