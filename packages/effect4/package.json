@@ -4,12 +4,12 @@
 	"private": true,
 	"type": "module",
 	"peerDependencies": {
-		"effect": "^4.0.0-beta.94"
+		"effect": "^4.0.0-beta.103"
 	},
 	"devDependencies": {
 		"@effect/platform-node": "4.0.0-beta.94",
 		"@effect/sql-sqlite-node": "4.0.0-beta.94",
 		"@savvy-web/bundler": "^1.1.10",
-		"effect": "^4.0.0-beta.94"
+		"effect": "^4.0.0-beta.103"
 	}
 }
